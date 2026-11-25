@@ -63,7 +63,7 @@ export function detailScreen(p: Position, now: number): string {
 
 export function detailSide(p: Position, bars: Bar[] | null, chartError: string | null): string {
   const lines: string[] = []
-  if (chartError) lines.push('Chart unavailable', chartError.slice(0, 40))
+  if (chartError) lines.push('No chart data')
   else if (!bars) lines.push('Loading chart...')
   else if (bars.length) {
     const hi = Math.max(...bars.map(b => b.h))

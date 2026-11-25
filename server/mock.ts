@@ -1,11 +1,12 @@
 import type { Bar, Position } from '../shared/types'
+import { CENT_RULES } from '../shared/validation'
 import { IbkrError } from './ibkr'
 
 const positions: Position[] = [
-  { conid: 265598, ticker: 'AAPL', name: 'Apple Inc', side: 'LONG', currency: 'USD', quantity: 100, avgCost: 182.5, currentPrice: 186.75, pnl: 0, pnlPct: 0, stopLoss: 178.0, stopOrderId: 1001 },
-  { conid: 76792991, ticker: 'TSLA', name: 'Tesla Inc', side: 'SHORT', currency: 'USD', quantity: 50, avgCost: 245.0, currentPrice: 248.5, pnl: 0, pnlPct: 0, stopLoss: 255.0, stopOrderId: 1002 },
-  { conid: 756733, ticker: 'SPY', name: 'SPDR S&P 500', side: 'LONG', currency: 'USD', quantity: 200, avgCost: 450.0, currentPrice: 452.25, pnl: 0, pnlPct: 0, stopLoss: null, stopOrderId: null },
-  { conid: 272093, ticker: 'MSFT', name: 'Microsoft Corp', side: 'LONG', currency: 'USD', quantity: 75, avgCost: 378.0, currentPrice: 390.1, pnl: 0, pnlPct: 0, stopLoss: 385.0, stopOrderId: 1003 },
+  { conid: 265598, ticker: 'AAPL', name: 'Apple Inc', side: 'LONG', currency: 'USD', quantity: 100, avgCost: 182.5, currentPrice: 186.75, pnl: 0, pnlPct: 0, stopLoss: 178.0, stopOrderId: 1001, tickRules: CENT_RULES },
+  { conid: 76792991, ticker: 'TSLA', name: 'Tesla Inc', side: 'SHORT', currency: 'USD', quantity: 50, avgCost: 245.0, currentPrice: 248.5, pnl: 0, pnlPct: 0, stopLoss: 255.0, stopOrderId: 1002, tickRules: CENT_RULES },
+  { conid: 756733, ticker: 'SPY', name: 'SPDR S&P 500', side: 'LONG', currency: 'USD', quantity: 200, avgCost: 450.0, currentPrice: 452.25, pnl: 0, pnlPct: 0, stopLoss: null, stopOrderId: null, tickRules: CENT_RULES },
+  { conid: 272093, ticker: 'MSFT', name: 'Microsoft Corp', side: 'LONG', currency: 'USD', quantity: 75, avgCost: 378.0, currentPrice: 390.1, pnl: 0, pnlPct: 0, stopLoss: 385.0, stopOrderId: 1003, tickRules: CENT_RULES },
 ]
 
 let nextOrderId = 2000

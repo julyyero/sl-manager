@@ -1,6 +1,6 @@
 import { waitForEvenAppBridge, OsEventTypeList } from '@evenrealities/even_hub_sdk'
 import type { Bar, ErrorCode, Position } from '../shared/types'
-import { defaultStop, isNearStop, round2, stepSize, stopBounds } from '../shared/validation'
+import { defaultStop, isNearStop, roundToTick, stepSize, stopBounds } from '../shared/validation'
 import { api, ApiFailure } from './api'
 import { adjustRange, renderChart, type ChartRange } from './chart'
 import { Display } from './display'
@@ -75,7 +75,7 @@ async function render() {
     }
     case 'adjust': {
       const p = byConid(s.conid)!
-      main = screens.adjustScreen(p, s.proposed, stepSize(p.currentPrice), s.limitHit)
+      main = screens.adjustScreen(p, s.proposed, stepSize(p.currentPrice, p.tickRules), s.limitHit)
       await display.show('chart', { main, side: screens.adjustSide(p) })
       break
     }
@@ -167,7 +167,7 @@ function applyPositions(next: Position[]) {
   }
   if (s.kind === 'adjust' && byConid(s.conid)) {
     const p = byConid(s.conid)!
-    const { min, max } = stopBounds(p.side, p.currentPrice)
+    const { min, max } = stopBounds(p.side, p.currentPrice, p.tickRules)
     s.proposed = Math.min(max, Math.max(min, s.proposed))
   }
 }
@@ -242,8 +242,8 @@ function moveStop(direction: 1 | -1) {
   const s = screen
   if (s.kind !== 'adjust') return
   const p = byConid(s.conid)!
-  const { min, max } = stopBounds(p.side, p.currentPrice)
-  const wanted = round2(s.proposed + direction * stepSize(p.currentPrice))
+  const { min, max } = stopBounds(p.side, p.currentPrice, p.tickRules)
+  const wanted = roundToTick(s.proposed + direction * stepSize(p.currentPrice, p.tickRules), p.tickRules)
   const clamped = Math.min(max, Math.max(min, wanted))
   const limitHit = clamped !== wanted
   setScreen({ ...s, proposed: clamped, limitHit })
@@ -299,8 +299,8 @@ function onGesture(g: Gesture) {
     case 'detail': {
       const p = byConid(s.conid)!
       if (g === 'tap') {
-        const { min, max } = stopBounds(p.side, p.currentPrice)
-        const start = Math.min(max, Math.max(min, p.stopLoss ?? defaultStop(p.side, p.currentPrice)))
+        const { min, max } = stopBounds(p.side, p.currentPrice, p.tickRules)
+        const start = Math.min(max, Math.max(min, p.stopLoss ?? defaultStop(p.side, p.currentPrice, p.tickRules)))
         setScreen({ kind: 'adjust', conid: p.conid, proposed: start, limitHit: false })
         pushChart()
       } else if (g === 'double') backToList()

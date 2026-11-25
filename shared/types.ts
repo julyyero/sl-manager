@@ -13,6 +13,12 @@ export interface Position {
   pnlPct: number
   stopLoss: number | null
   stopOrderId: number | null
+  tickRules: TickRule[]
+}
+
+export interface TickRule {
+  lowerEdge: number
+  increment: number
 }
 
 export interface Bar {

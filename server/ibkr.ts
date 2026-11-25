@@ -1,6 +1,6 @@
 import https from 'node:https'
-import type { Bar, ErrorCode, Position, Side } from '../shared/types'
-import { pickTightestStop } from '../shared/validation'
+import type { Bar, ErrorCode, Position, Side, TickRule } from '../shared/types'
+import { CENT_RULES, pickTightestStop } from '../shared/validation'
 
 // Read lazily: this module is imported before index.ts loads .env.
 const host = () => process.env.IBKR_HOST ?? 'https://localhost:5000'
@@ -174,6 +174,27 @@ export async function snapshot(conids: number[]): Promise<Record<number, number>
   return prices
 }
 
+const tickCache = new Map<number, TickRule[]>()
+
+// Price increments vary by exchange and price band (Euronext large caps trade in 0.02-0.10 steps).
+async function tickRules(conid: number): Promise<TickRule[]> {
+  const cached = tickCache.get(conid)
+  if (cached) return cached
+  try {
+    const res = await request<any>('GET', `/iserver/contract/${conid}/info-and-rules?isBuy=true`)
+    const rules: TickRule[] = (res?.rules?.incrementRules ?? [])
+      .map((r: any) => ({ lowerEdge: Number(r.lowerEdge), increment: Number(r.increment) }))
+      .filter((r: TickRule) => Number.isFinite(r.lowerEdge) && r.increment > 0)
+    if (rules.length) {
+      tickCache.set(conid, rules)
+      return rules
+    }
+  } catch (err) {
+    console.warn(`[ibkr] tick rules unavailable for ${conid}: ${(err as Error).message}`)
+  }
+  return CENT_RULES
+}
+
 export async function getPositions(): Promise<Position[]> {
   const acct = await ensureSession()
   const [rawPositions, stops] = await Promise.all([
@@ -181,9 +202,12 @@ export async function getPositions(): Promise<Position[]> {
     fetchStopOrders(),
   ])
   const open = (rawPositions ?? []).filter(p => Number(p.position) !== 0)
-  const prices = await snapshot(open.map(p => Number(p.conid))).catch(() => ({}) as Record<number, number>)
+  const [prices, rules] = await Promise.all([
+    snapshot(open.map(p => Number(p.conid))).catch(() => ({}) as Record<number, number>),
+    Promise.all(open.map(p => tickRules(Number(p.conid)))),
+  ])
 
-  return open.map(p => {
+  return open.map((p, i) => {
     const conid = Number(p.conid)
     const qty = Number(p.position)
     const side: Side = qty > 0 ? 'LONG' : 'SHORT'
@@ -209,6 +233,7 @@ export async function getPositions(): Promise<Position[]> {
       pnlPct: avgCost ? ((currentPrice - avgCost) / avgCost) * 100 * (side === 'LONG' ? 1 : -1) : 0,
       stopLoss: stop?.price ?? null,
       stopOrderId: stop?.orderId ?? null,
+      tickRules: rules[i],
     }
   })
 }

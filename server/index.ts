@@ -2,7 +2,7 @@ import express, { type Request, type Response } from 'express'
 import cors from 'cors'
 import { existsSync, readFileSync } from 'node:fs'
 import type { ApiError, Position, PositionsResponse, StatusResponse, StopLossResponse } from '../shared/types'
-import { round2, validateStop } from '../shared/validation'
+import { roundToTick, validateStop } from '../shared/validation'
 import * as ibkr from './ibkr'
 import * as mock from './mock'
 
@@ -92,11 +92,11 @@ app.get('/api/history/:conid', async (req: Request<{ conid: string }>, res) => {
 app.post('/api/stop-loss', async (req, res) => {
   try {
     const conid = Number(req.body?.conid)
-    const price = round2(Number(req.body?.price))
     // Re-read the position server-side so validation and quantity never trust the client.
     const pos = MOCK ? mock.findPosition(conid) : (await ibkr.getPositions()).find(p => p.conid === conid)
     if (!pos) return res.status(404).json({ error: 'Position not found', code: 'UNKNOWN' } satisfies ApiError)
-    const invalid = validateStop(pos.side, pos.currentPrice, price)
+    const price = roundToTick(Number(req.body?.price), pos.tickRules)
+    const invalid = validateStop(pos.side, pos.currentPrice, price, pos.tickRules)
     if (invalid) return res.status(400).json({ error: invalid, code: 'INVALID_PRICE' } satisfies ApiError)
 
     const result = MOCK ? await mock.placeOrModifyStop(conid, price) : await ibkr.placeOrModifyStop(pos, price)
