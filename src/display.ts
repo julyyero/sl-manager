@@ -15,17 +15,34 @@ export const IDS = {
   main: { containerID: 1, containerName: 'main' },
   chart: { containerID: 2, containerName: 'chart' },
   side: { containerID: 3, containerName: 'side' },
+  events: { containerID: 4, containerName: 'events' },
 } as const
 
 export type TextSlot = 'main' | 'side'
 
 const TOP_H = 132
 
+// Swipes make the firmware scroll-bounce whichever text container captures events. Capturing on a
+// blank full-screen layer behind everything keeps the visible text still.
+const eventLayer = () =>
+  new TextContainerProperty({
+    ...IDS.events,
+    xPosition: 0,
+    yPosition: 0,
+    width: 576,
+    height: 288,
+    borderWidth: 0,
+    paddingLength: 0,
+    isEventCapture: 1,
+    content: ' ',
+  })
+
 function layoutContainers(layout: Layout, texts: Partial<Record<TextSlot, string>>) {
   if (layout === 'full') {
     return {
-      containerTotalNum: 1,
+      containerTotalNum: 2,
       textObject: [
+        eventLayer(),
         new TextContainerProperty({
           ...IDS.main,
           xPosition: 0,
@@ -34,15 +51,16 @@ function layoutContainers(layout: Layout, texts: Partial<Record<TextSlot, string
           height: 288,
           borderWidth: 0,
           paddingLength: 6,
-          isEventCapture: 1,
+          isEventCapture: 0,
           content: texts.main ?? ' ',
         }),
       ],
     }
   }
   return {
-    containerTotalNum: 3,
+    containerTotalNum: 4,
     textObject: [
+      eventLayer(),
       new TextContainerProperty({
         ...IDS.main,
         xPosition: 0,
@@ -51,7 +69,7 @@ function layoutContainers(layout: Layout, texts: Partial<Record<TextSlot, string
         height: TOP_H,
         borderWidth: 0,
         paddingLength: 6,
-        isEventCapture: 1,
+        isEventCapture: 0,
         content: texts.main ?? ' ',
       }),
       new TextContainerProperty({
