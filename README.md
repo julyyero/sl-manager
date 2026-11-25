@@ -144,6 +144,16 @@ For a packaged build, set `VITE_API_BASE` to the backend URL at build time and a
 - **No voice input.** The SDK gives raw microphone audio but no speech recognition. Adding it would need a paid third-party speech-to-text service, so the app sticks to gestures, which also stay silent in a meeting.
 - Market hours ignore exchange holidays.
 
+## Roadmap: from hackathon to everyday use
+
+Today the backend and IBKR's Client Portal Gateway run on the trader's computer, which is the standard setup for IBKR's Web API. Making SL Manager usable anywhere, with the computer off, is a deployment change, not a redesign:
+
+1. **Hosted backend.** Run the backend and the gateway on a small always-on server. The glasses app reaches it over the phone's connection, from anywhere. IBKR asks for a fresh login about once a day; open-source tools such as IBeam keep the session alive.
+2. **No gateway at all, with IBKR OAuth.** IBKR's Web API supports OAuth for third-party apps. Users would link their account once, like "Sign in with Google", and the backend would call IBKR's servers directly. This requires registering SL Manager with IBKR.
+3. **More brokers.** The backend already isolates the broker behind one data-source module (`server/ibkr.ts`, with `server/mock.ts` as a drop-in replacement). Brokers with plain API keys (Alpaca for US stocks; Binance, Bybit and OKX for crypto) can be added as new modules without touching the glasses app.
+
+Also planned: voice input to dictate a stop price (needs a speech-to-text provider), trailing stops, and take-profit orders using the same swipe-to-adjust flow.
+
 ## Pre-existing work and third parties
 
 - Project scaffold from the official [`evenhub-templates/minimal`](https://github.com/even-realities/evenhub-templates) template; the tap-event handling follows the official templates.
