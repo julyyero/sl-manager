@@ -2,8 +2,9 @@ import https from 'node:https'
 import type { Bar, ErrorCode, Position, Side } from '../shared/types'
 import { pickTightestStop } from '../shared/validation'
 
-const HOST = process.env.IBKR_HOST ?? 'https://localhost:5000'
-const BASE_PATH = process.env.IBKR_BASE_PATH ?? '/v1/api'
+// Read lazily: this module is imported before index.ts loads .env.
+const host = () => process.env.IBKR_HOST ?? 'https://localhost:5000'
+const basePath = () => process.env.IBKR_BASE_PATH ?? '/v1/api'
 const TIMEOUT_MS = 10_000
 
 // IB Gateway ships a self-signed certificate; scope the bypass to this agent only.
@@ -16,8 +17,9 @@ export class IbkrError extends Error {
 }
 
 function request<T>(method: string, path: string, body?: unknown): Promise<T> {
-  const url = new URL(BASE_PATH + path, HOST)
-  const payload = body === undefined ? undefined : JSON.stringify(body)
+  const url = new URL(basePath() + path, host())
+  // IBKR's edge rejects body-less POSTs sent chunked (HTTP 411), so non-GET requests always carry a length.
+  const payload = body === undefined ? (method === 'GET' ? undefined : '') : JSON.stringify(body)
   return new Promise((resolve, reject) => {
     const req = https.request(
       url,
@@ -28,7 +30,7 @@ function request<T>(method: string, path: string, body?: unknown): Promise<T> {
         headers: {
           'User-Agent': 'sl-manager/1.0',
           Accept: 'application/json',
-          ...(payload ? { 'Content-Type': 'application/json', 'Content-Length': Buffer.byteLength(payload) } : {}),
+          ...(payload !== undefined ? { 'Content-Type': 'application/json', 'Content-Length': Buffer.byteLength(payload) } : {}),
         },
       },
       res => {
@@ -55,7 +57,7 @@ function request<T>(method: string, path: string, body?: unknown): Promise<T> {
     req.on('timeout', () => req.destroy(new IbkrError('IBKR request timeout', 'TIMEOUT', 504)))
     req.on('error', err => {
       if (err instanceof IbkrError) return reject(err)
-      reject(new IbkrError(`IB Gateway unreachable at ${HOST} (${(err as NodeJS.ErrnoException).code ?? err.message})`, 'NOT_CONNECTED', 503))
+      reject(new IbkrError(`IB Gateway unreachable at ${host()} (${(err as NodeJS.ErrnoException).code ?? err.message})`, 'NOT_CONNECTED', 503))
     })
     if (payload) req.write(payload)
     req.end()
@@ -86,7 +88,7 @@ export async function ensureSession(): Promise<string> {
     }
     const retry = await authStatus()
     if (!retry.authenticated) {
-      throw new IbkrError(`Not authenticated - open ${HOST} in a browser and log in`, 'SESSION_EXPIRED', 401)
+      throw new IbkrError(`Not authenticated - open ${host()} in a browser and log in`, 'SESSION_EXPIRED', 401)
     }
   }
   if (!accountId) {
