@@ -39,7 +39,7 @@ export function listScreen(v: ListView): string {
     const p = v.positions[i]
     const sl = p.stopLoss === null ? 'no SL' : `SL ${p.stopLoss.toFixed(2)}`
     const alert = isNearStop(p.side, p.currentPrice, p.stopLoss) ? (v.blinkOn ? '  !! NEAR SL' : '') : ''
-    lines.push(`${mark} ${p.ticker.padEnd(5)} ${p.side.padEnd(5)} ${signed(p.pnlPct, 1)}%  ${sl}${alert}`)
+    lines.push(`${mark} ${p.ticker.padEnd(5)} ${p.side.padEnd(5)} ${money(p.currentPrice, p.currency)}  ${signed(p.pnlPct, 1)}%  ${sl}${alert}`)
   }
   if (v.positions.length === 0) lines.splice(2, 0, '  No open positions')
 

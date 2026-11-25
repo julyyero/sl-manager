@@ -1,6 +1,7 @@
 import https from 'node:https'
 import type { Bar, ErrorCode, Position, Side, TickRule } from '../shared/types'
 import { CENT_RULES, pickTightestStop } from '../shared/validation'
+import { yahooHistory } from './fallback'
 
 // Read lazily: this module is imported before index.ts loads .env.
 const host = () => process.env.IBKR_HOST ?? 'https://localhost:5000'
@@ -220,9 +221,11 @@ export async function getPositions(): Promise<Position[]> {
       currentPrice,
     )
     const pnl = (currentPrice - avgCost) * qty
+    const ticker = String(p.ticker ?? p.contractDesc ?? conid).split(' ')[0]
+    contracts.set(conid, { ticker, exchange: String(p.listingExchange ?? '') })
     return {
       conid,
-      ticker: String(p.ticker ?? p.contractDesc ?? conid).split(' ')[0],
+      ticker,
       name: String(p.name ?? p.fullName ?? p.contractDesc ?? ''),
       side,
       currency: String(p.currency ?? 'USD'),
@@ -238,10 +241,25 @@ export async function getPositions(): Promise<Position[]> {
   })
 }
 
+const contracts = new Map<number, { ticker: string; exchange: string }>()
+
 export async function getHistory(conid: number): Promise<Bar[]> {
   await ensureSession()
-  const res = await request<any>('GET', `/iserver/marketdata/history?conid=${conid}&period=1d&bar=5min&outsideRth=false`)
-  return (res?.data ?? []).map((b: any) => ({ t: b.t, o: b.o, h: b.h, l: b.l, c: b.c }))
+  let ibkrError: unknown
+  try {
+    const res = await request<any>('GET', `/iserver/marketdata/history?conid=${conid}&period=1d&bar=5min&outsideRth=false`)
+    const bars: Bar[] = (res?.data ?? []).map((b: any) => ({ t: b.t, o: b.o, h: b.h, l: b.l, c: b.c }))
+    if (bars.length) return bars
+  } catch (err) {
+    ibkrError = err
+  }
+  const contract = contracts.get(conid)
+  if (!contract) throw ibkrError ?? new IbkrError('No chart data', 'UNKNOWN', 404)
+  try {
+    return await yahooHistory(contract.ticker, contract.exchange)
+  } catch (err) {
+    throw new IbkrError(`No chart data (${(err as Error).message})`, 'UNKNOWN', 502)
+  }
 }
 
 // IBKR answers some orders with warnings ({id, message}) that must be confirmed before the order is live.

@@ -23,8 +23,8 @@ SL Manager puts the one thing that matters during a session, your risk, in your 
 
 | | |
 |---|---|
-| **Live positions** | Positions, average cost, P&L and existing stop orders pulled from IBKR. Positions refresh every 30 s, prices every 15 s. |
-| **Intraday chart** | 5-minute bars of the current session rendered on-device as a 288×144 greyscale image, with the stop loss as a dashed line and the entry as a dotted line. |
+| **Live positions** | Positions, current price, average cost, P&L and existing stop orders pulled from IBKR. Positions refresh every 30 s, prices every 15 s. |
+| **Intraday chart** | 5-minute bars of the current session rendered on-device as a 288×144 greyscale image, with the stop loss as a dashed line and the entry as a dotted line. Bars come from IBKR; if the account has no market-data subscription, the backend falls back to delayed Yahoo Finance bars. |
 | **Swipe-to-adjust** | Each swipe moves the stop by 0.25% of price (rounded to the cent). The chart scale locks while adjusting so the line visibly travels. |
 | **Long and short** | Stops are `SELL STP` for longs and `BUY STP` for shorts, with quantity matched to the position, `GTC`. |
 | **Safe by construction** | A stop can never be placed through the current price or more than 50% away. The client clamps (and flashes `LIMIT`), and the server validates again before any order is sent. |
@@ -136,6 +136,7 @@ For a packaged build, set `VITE_API_BASE` to the backend URL at build time and a
 ## Pre-existing work
 
 - Project scaffold from the official [`evenhub-templates/minimal`](https://github.com/even-realities/evenhub-templates) template. The tap-event envelope handling follows the official templates.
+- Fallback intraday chart data from Yahoo Finance's public chart endpoint (delayed, used only when IBKR returns none).
 - Libraries: `@evenrealities/even_hub_sdk`, `@evenrealities/evenhub-cli`, `@evenrealities/evenhub-simulator`, Express, cors, Vite, TypeScript.
 
 Everything else was written for this hackathon.
