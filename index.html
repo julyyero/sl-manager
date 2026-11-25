@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, minimum-scale=1.0, user-scalable=no" />
+    <title>SL Manager</title>
+    <style>
+      html, body {
+        margin: 0;
+        height: 100%;
+        background: #232323;
+        color: #E5E5E5;
+        font: 14px/1.4 -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+        touch-action: manipulation;
+        -webkit-text-size-adjust: 100%;
+        overscroll-behavior: none;
+      }
+      #app {
+        box-sizing: border-box;
+        padding: 20px 16px;
+        max-width: 640px;
+        margin: 0 auto;
+      }
+      h1 { font-size: 18px; font-weight: 600; margin: 0 0 4px; }
+      #status { color: #919191; font-size: 13px; margin-bottom: 16px; }
+      #mirror {
+        background: #000;
+        color: #6BE36B;
+        border-radius: 8px;
+        padding: 12px;
+        font: 12px/1.45 ui-monospace, Menlo, monospace;
+        white-space: pre-wrap;
+        overflow-wrap: anywhere;
+        min-height: 160px;
+        margin: 0;
+      }
+      p { color: #919191; font-size: 13px; }
+    </style>
+  </head>
+  <body>
+    <div id="app">
+      <h1>SL Manager</h1>
+      <div id="status">Waiting for glasses bridge...</div>
+      <pre id="mirror"></pre>
+      <p>Mirror of the text shown on your G2. Control the app with the temple touchpad or R1 ring.</p>
+    </div>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
