@@ -201,6 +201,7 @@ export async function getPositions(): Promise<Position[]> {
       ticker: String(p.ticker ?? p.contractDesc ?? conid).split(' ')[0],
       name: String(p.name ?? p.fullName ?? p.contractDesc ?? ''),
       side,
+      currency: String(p.currency ?? 'USD'),
       quantity,
       avgCost,
       currentPrice,

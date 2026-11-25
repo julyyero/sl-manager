@@ -1,9 +1,11 @@
 import type { Bar, ErrorCode, Position } from '../shared/types'
 import { isNearStop } from '../shared/validation'
 
-const money = (n: number) => `$${n.toFixed(2)}`
+const CURRENCY_SYMBOLS: Record<string, string> = { USD: '$', EUR: '€', GBP: '£' }
+const sym = (cur: string) => CURRENCY_SYMBOLS[cur] ?? `${cur} `
+const money = (n: number, cur: string) => `${sym(cur)}${n.toFixed(2)}`
 const signed = (n: number, digits = 2) => `${n >= 0 ? '+' : '-'}${Math.abs(n).toFixed(digits)}`
-const signedMoney = (n: number) => `${n >= 0 ? '+' : '-'}$${Math.abs(n).toFixed(2)}`
+const signedMoney = (n: number, cur: string) => `${n >= 0 ? '+' : '-'}${sym(cur)}${Math.abs(n).toFixed(2)}`
 const hhmm = (t: number) => new Date(t).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' })
 
 export const LIST_ROWS = 5
@@ -53,9 +55,9 @@ export function detailScreen(p: Position, now: number): string {
   const near = isNearStop(p.side, p.currentPrice, p.stopLoss) ? '  !! NEAR' : ''
   return [
     `${p.ticker}  ${p.name}    ${p.side} x${p.quantity}    ${hhmm(now)}`,
-    `Entry ${money(p.avgCost)}    Now ${money(p.currentPrice)}`,
-    `P&L ${signedMoney(p.pnl)} (${signed(p.pnlPct)}%)`,
-    p.stopLoss === null ? 'Stop Loss: NONE' : `Stop Loss: ${money(p.stopLoss)}${dist}${near}`,
+    `Entry ${money(p.avgCost, p.currency)}    Now ${money(p.currentPrice, p.currency)}`,
+    `P&L ${signedMoney(p.pnl, p.currency)} (${signed(p.pnlPct)}%)`,
+    p.stopLoss === null ? 'Stop Loss: NONE' : `Stop Loss: ${money(p.stopLoss, p.currency)}${dist}${near}`,
   ].join('\n')
 }
 
@@ -75,12 +77,12 @@ export function detailSide(p: Position, bars: Bar[] | null, chartError: string |
 
 export function adjustScreen(p: Position, proposed: number, step: number, limitHit: boolean): string {
   const base = p.stopLoss
-  const delta = base === null ? '(new)' : `(${signedMoney(proposed - base)})`
+  const delta = base === null ? '(new)' : `(${signedMoney(proposed - base, p.currency)})`
   return [
     `ADJUST STOP LOSS - ${p.ticker}  ${p.side}`,
-    `Current: ${base === null ? 'none' : money(base)}     Price: ${money(p.currentPrice)}`,
-    limitHit ? `>> LIMIT: ${money(proposed)} <<` : `>> New: ${money(proposed)} <<  ${delta}`,
-    `${signed(((proposed - p.currentPrice) / p.currentPrice) * 100)}% from price    step ${money(step)}`,
+    `Current: ${base === null ? 'none' : money(base, p.currency)}     Price: ${money(p.currentPrice, p.currency)}`,
+    limitHit ? `>> LIMIT: ${money(proposed, p.currency)} <<` : `>> New: ${money(proposed, p.currency)} <<  ${delta}`,
+    `${signed(((proposed - p.currentPrice) / p.currentPrice) * 100)}% from price    step ${money(step, p.currency)}`,
   ].join('\n')
 }
 
@@ -92,7 +94,7 @@ export function adjustSide(p: Position): string {
 
 export function sendingScreen(p: Position, price: number): string {
   const side = p.side === 'LONG' ? 'SELL' : 'BUY'
-  return ['SENDING ORDER...', '', `${p.ticker}  STP ${side} ${p.quantity} @ ${money(price)}  GTC`].join('\n')
+  return ['SENDING ORDER...', '', `${p.ticker}  STP ${side} ${p.quantity} @ ${money(price, p.currency)}  GTC`].join('\n')
 }
 
 export function successScreen(p: Position, previous: number | null, price: number, orderId: number, action: string, mode: 'mock' | 'ibkr'): string {
@@ -100,7 +102,7 @@ export function successScreen(p: Position, previous: number | null, price: numbe
     `OK  STOP LOSS ${action === 'created' ? 'CREATED' : 'UPDATED'}`,
     '',
     p.ticker,
-    `${previous === null ? 'none' : money(previous)}  ->  ${money(price)}`,
+    `${previous === null ? 'none' : money(previous, p.currency)}  ->  ${money(price, p.currency)}`,
     mode === 'mock' ? `Order #${orderId} accepted (demo mode).` : `Order #${orderId} confirmed by IBKR.`,
     '',
     'Tap: back to positions',
@@ -111,7 +113,7 @@ export function failureScreen(p: Position, price: number, error: string, code: E
   return [
     code === 'TIMEOUT' ? 'X  REQUEST TIMEOUT' : 'X  ORDER FAILED',
     '',
-    `${p.ticker}  stop ${money(price)}`,
+    `${p.ticker}  stop ${money(price, p.currency)}`,
     `Error: ${error.slice(0, 120)}`,
     '',
     'Tap: retry     2xTap: back',

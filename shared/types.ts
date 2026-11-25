@@ -5,6 +5,7 @@ export interface Position {
   ticker: string
   name: string
   side: Side
+  currency: string
   quantity: number
   avgCost: number
   currentPrice: number

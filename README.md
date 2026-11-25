@@ -130,7 +130,7 @@ For a packaged build, set `VITE_API_BASE` to the backend URL at build time and a
 - The SDK has no long-press event, so **tap** on the detail screen enters adjust mode. Double tap on the home list exits the app (platform convention); manual refresh is the last row of the list.
 - Text containers have no brightness control, so alerts blink by toggling a `!! NEAR SL` marker instead.
 - Image pushes over BLE take ~0.5–2 s, so chart updates go through a serial queue that drops stale frames: fast swipes converge on the latest stop.
-- The market-open indicator uses US regular trading hours (09:30–16:00 ET, weekdays). Exchange holidays are not modelled.
+- The market-open indicator follows the regular session of each position's market (US 09:30–16:00 ET, Euronext Paris 09:00–17:30 CET). Exchange holidays are not modelled. Prices show in the position's currency.
 - Voice input (ASR) is not included. The SDK provides microphone PCM only, so it needs a third-party speech-to-text service.
 
 ## Pre-existing work

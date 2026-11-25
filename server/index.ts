@@ -17,12 +17,20 @@ const MOCK = process.env.MOCK_MODE === 'true' || process.argv.includes('--mock')
 const PORT = Number(process.env.PORT ?? 3001)
 const mode = MOCK ? 'mock' : 'ibkr'
 
-// US equities regular session, ignoring exchange holidays.
-function isMarketOpen(now = new Date()): boolean {
-  const ny = new Date(now.toLocaleString('en-US', { timeZone: 'America/New_York' }))
-  const day = ny.getDay()
-  const minutes = ny.getHours() * 60 + ny.getMinutes()
-  return day >= 1 && day <= 5 && minutes >= 570 && minutes < 960
+// Regular equity sessions by trading currency, ignoring exchange holidays.
+const SESSIONS: Record<string, { tz: string; open: number; close: number }> = {
+  USD: { tz: 'America/New_York', open: 570, close: 960 },
+  EUR: { tz: 'Europe/Paris', open: 540, close: 1050 },
+}
+
+function isMarketOpen(currencies: string[] = ['USD'], now = new Date()): boolean {
+  return currencies.some(cur => {
+    const s = SESSIONS[cur] ?? SESSIONS.USD
+    const local = new Date(now.toLocaleString('en-US', { timeZone: s.tz }))
+    const day = local.getDay()
+    const minutes = local.getHours() * 60 + local.getMinutes()
+    return day >= 1 && day <= 5 && minutes >= s.open && minutes < s.close
+  })
 }
 
 function sendError(res: Response, err: unknown) {
@@ -54,7 +62,8 @@ app.get('/api/status', async (_req, res) => {
 app.get('/api/positions', async (_req, res) => {
   try {
     const positions = await getPositions()
-    res.json({ positions, marketOpen: isMarketOpen(), mode, fetchedAt: Date.now() } satisfies PositionsResponse)
+    const currencies = positions.length ? [...new Set(positions.map(p => p.currency))] : undefined
+    res.json({ positions, marketOpen: isMarketOpen(currencies), mode, fetchedAt: Date.now() } satisfies PositionsResponse)
   } catch (err) {
     sendError(res, err)
   }
