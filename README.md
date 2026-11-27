@@ -144,7 +144,7 @@ For a packaged build, set `VITE_API_BASE` to the backend URL at build time and a
 
 - **Tap, not long-press, to adjust.** The Even Hub SDK exposes tap, double tap and scroll events, but no long-press. Double tap is consistently "back", and on the home list it exits, as in the official templates.
 - **Confirmation handled server-side.** IBKR sometimes asks to confirm an order ("You are about to submit a stop order…"). The backend accepts these prompts automatically instead of asking on the glasses, which would be slow and fiddly. The order has already been checked on both sides.
-- **IBKR is the only data source.** Positions, prices, orders and intraday charts all come from Interactive Brokers' official API; no third-party market data is used. Charts need a market-data subscription on the IBKR account: without one, the detail screen shows `No IBKR market data` and everything else keeps working. (During development, a third-party chart feed was briefly used as a stand-in, including in the demo video; it was removed so the project relies on IBKR only.)
+- **IBKR is the only data source.** Positions, prices, orders and intraday charts all come from Interactive Brokers' official API; no third-party market data is used. Charts need a market-data subscription on the IBKR account: without one, the detail screen shows `No IBKR market data` and everything else keeps working.
 - **No voice input.** The SDK gives raw microphone audio but no speech recognition. Adding it would need a paid third-party speech-to-text service, so the app sticks to gestures, which also stay silent in a meeting.
 - Market hours ignore exchange holidays.
 
