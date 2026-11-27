@@ -4,7 +4,7 @@
 
 *Even Realities "Heads Up" Hackathon · Track 03 — Exchanges & Stocks*
 
-▶️ **[Watch the 3-minute demo](https://youtu.be/badfvvGU8_g)**
+▶️ **[Watch the 3-minute demo](https://youtu.be/Sthg3fJK0HY)**
 
 ![Positions list on the G2, with a live proximity alert](docs/list.png)
 
