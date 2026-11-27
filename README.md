@@ -4,6 +4,8 @@
 
 *Even Realities "Heads Up" Hackathon · Track 03 — Exchanges & Stocks*
 
+▶️ **[Watch the 3-minute demo](https://youtu.be/badfvvGU8_g)**
+
 ![Positions list on the G2, with a live proximity alert](docs/list.png)
 
 > Tested end to end against a real IBKR paper account, on US and Euronext stocks. Every screenshot comes from that account, except the two error screens (demo mode): the order numbers shown are real IBKR orders, created and modified from the glasses.
