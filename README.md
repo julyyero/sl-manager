@@ -72,8 +72,7 @@ SL Manager puts your risk in your line of sight:
 │ Even G2      │◀───────────────│ Glasses app        │────────────▶│ Backend         │────────▶│ IBKR Client Portal   │
 │ 576×288      │  text + image  │ Vite + TypeScript  │             │ Express + TS    │         │ Gateway → paper acct │
 │ touch / ring │───────────────▶│ (Even app WebView) │             │ validate, retry │         └──────────────────────┘
-└──────────────┘    gestures    └────────────────────┘             │ normalise       │──▶ Yahoo Finance (chart
-                                                                   └─────────────────┘    fallback, see below)
+└──────────────┘    gestures    └────────────────────┘             └─────────────────┘
 ```
 
 | Path | Role |
@@ -87,7 +86,6 @@ SL Manager puts your risk in your line of sight:
 | `server/ibkr.ts` | IBKR Client Portal API: positions, orders, snapshots, history, place/modify |
 | `server/index.ts` | REST API, market hours, keepalive |
 | `server/mock.ts` | Demo data source |
-| `server/fallback.ts` | Delayed chart data when the IBKR account has no market-data subscription |
 
 Backend API: `GET /api/status` · `GET /api/positions` · `GET /api/prices?conids=` · `GET /api/history/:conid` · `POST /api/stop-loss {conid, price}`
 
@@ -146,7 +144,7 @@ For a packaged build, set `VITE_API_BASE` to the backend URL at build time and a
 
 - **Tap, not long-press, to adjust.** The Even Hub SDK exposes tap, double tap and scroll events, but no long-press. Double tap is consistently "back", and on the home list it exits, as in the official templates.
 - **Confirmation handled server-side.** IBKR sometimes asks to confirm an order ("You are about to submit a stop order…"). The backend accepts these prompts automatically instead of asking on the glasses, which would be slow and fiddly. The order has already been checked on both sides.
-- **Chart data fallback.** Intraday bars come from IBKR. Paper accounts without a market-data subscription get none, so the backend then uses Yahoo Finance's public chart endpoint (delayed). Positions, prices and orders always come from IBKR.
+- **IBKR is the only data source.** Positions, prices, orders and intraday charts all come from Interactive Brokers' official API; no third-party market data is used. Charts need a market-data subscription on the IBKR account: without one, the detail screen shows `No IBKR market data` and everything else keeps working. (During development, a third-party chart feed was briefly used as a stand-in, including in the demo video; it was removed so the project relies on IBKR only.)
 - **No voice input.** The SDK gives raw microphone audio but no speech recognition. Adding it would need a paid third-party speech-to-text service, so the app sticks to gestures, which also stay silent in a meeting.
 - Market hours ignore exchange holidays.
 
@@ -163,7 +161,6 @@ Also planned: voice input to dictate a stop price (needs a speech-to-text provid
 ## Pre-existing work and third parties
 
 - Project scaffold from the official [`evenhub-templates/minimal`](https://github.com/even-realities/evenhub-templates) template; the tap-event handling follows the official templates.
-- Yahoo Finance public chart endpoint, as the chart fallback described above.
 - Libraries: `@evenrealities/even_hub_sdk`, `@evenrealities/evenhub-cli`, `@evenrealities/evenhub-simulator`, Express, cors, Vite, TypeScript, tsx, concurrently.
 
 Everything else was written during the hackathon.

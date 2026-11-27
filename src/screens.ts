@@ -63,7 +63,7 @@ export function detailScreen(p: Position, now: number): string {
 
 export function detailSide(p: Position, bars: Bar[] | null, chartError: string | null): string {
   const lines: string[] = []
-  if (chartError) lines.push('No chart data')
+  if (chartError) lines.push('No IBKR market data')
   else if (!bars) lines.push('Loading chart...')
   else if (bars.length) {
     const hi = Math.max(...bars.map(b => b.h))

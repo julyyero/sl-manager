@@ -129,7 +129,11 @@ export class Display {
     if (!this.created) {
       this.created = true
       const result = await this.bridge.createStartUpPageContainer(new CreateStartUpPageContainer(containers))
-      if (result !== 0) console.error('createStartUpPageContainer failed:', result)
+      // After a WebView reload the glasses still hold the previous page, and the startup page can only
+      // be created once; replace that page instead of writing into its stale containers.
+      if (result !== 0 && !(await this.bridge.rebuildPageContainer(new RebuildPageContainer(containers)))) {
+        console.error('page creation failed:', result)
+      }
     } else {
       const ok = await this.bridge.rebuildPageContainer(new RebuildPageContainer(containers))
       if (!ok) console.error('rebuildPageContainer failed')
