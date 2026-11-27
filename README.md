@@ -6,7 +6,7 @@
 
 ![Positions list on the G2, with a live proximity alert](docs/list.png)
 
-> Tested end to end against a real IBKR paper account on Euronext stocks: stops created and modified from the glasses show up as live orders at IBKR. The list, detail and adjust screenshots come from that account; the result and error screens come from demo mode.
+> Tested end to end against a real IBKR paper account, on US and Euronext stocks. Every screenshot comes from that account, except the two error screens (demo mode): the order numbers shown are real IBKR orders, created and modified from the glasses.
 
 ## Why
 
@@ -20,9 +20,9 @@ SL Manager puts your risk in your line of sight:
 
 ## How it works
 
-| 1 · Position detail | 2 · Swipe to adjust | 3 · Confirmed (demo mode) |
+| 1 · Position detail | 2 · Swipe to adjust | 3 · Confirmed by IBKR |
 |---|---|---|
-| ![Detail](docs/detail.png) | ![Adjust](docs/adjust.png) | ![Success](docs/success.png) |
+| ![Detail](docs/us-detail.png) | ![Adjust](docs/us-adjust.png) | ![Confirmed](docs/us-updated.png) |
 | Entry, live price, P&L and the current stop, with an intraday chart. The dashed line is the stop. | Each swipe moves the stop by about 0.25% of price. The line moves on the chart as you swipe. | One tap sends the order. Existing stops are modified in place; new ones are created as `GTC` stop orders. |
 
 | Screen | Swipe up / down | Tap | Double tap |
@@ -55,7 +55,11 @@ SL Manager puts your risk in your line of sight:
 - Gestures are captured by an invisible full-screen layer, so the firmware's scroll bounce never shakes the text.
 - Works with the temple touchpad or the R1 ring.
 
-| Order rejected | Backend offline |
+| Stop created on an unprotected position | Proximity alert fires |
+|---|---|
+| ![Created](docs/us-created.png) | ![Alert](docs/us-alert.png) |
+
+| Order rejected (demo mode) | Backend offline |
 |---|---|
 | ![Failure](docs/failure.png) | ![Offline](docs/offline.png) |
 
